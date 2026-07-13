@@ -355,7 +355,7 @@ class UnslothSFTConfig(SFTConfig):
         dataset_text_field (`str`, *optional*, defaults to `"text"`):
             Name of the column that contains text data in the dataset.
         dataset_kwargs (`dict[str, Any]`, *optional*):
-            Dictionary of optional kword arguments for the dataset preparation. The only supported key is
+            Dictionary of optional keyword arguments for the dataset preparation. The only supported key is
             `skip_prepare_dataset`. When the model is a VLM, `skip_prepare_dataset` is automatically treated as `True`
             regardless of the provided value, since preprocessing is done on the fly.
         dataset_num_proc (`int`, *optional*):
@@ -1284,7 +1284,7 @@ class UnslothSFTTrainer(_UnslothSFTTrainer):
               path to a *directory* containing model weights saved using
               [`~transformers.PreTrainedModel.save_pretrained`], e.g., `'./my_model_directory/'`. The model is loaded
               using `<ModelArchitecture>.from_pretrained` (where `<ModelArchitecture>` is derived from the model
-              config) with the kword arguments in `args.model_init_kwargs`.
+              config) with the keyword arguments in `args.model_init_kwargs`.
             - A [`~transformers.PreTrainedModel`] object.
             If you're training a model with an MoE architecture and want to include the load balancing/auxilliary loss
             as a part of the final loss, remember to set the `output_router_logits` config of the model to `True`.
@@ -1331,7 +1331,7 @@ class UnslothSFTTrainer(_UnslothSFTTrainer):
             A tuple containing the optimizer and the scheduler to use. Will default to an instance of `AdamW` on your
             model and a scheduler given by [`~transformers.get_linear_schedule_with_warmup`] controlled by `args`.
         optimizer_cls_and_kwargs (`tuple[Type[torch.optim.Optimizer], Dict[str, Any]]`, *optional*):
-            A tuple containing the optimizer class and kword arguments to use. Overrides `optim` and `optim_args` in
+            A tuple containing the optimizer class and keyword arguments to use. Overrides `optim` and `optim_args` in
             `args`. Incompatible with the `optimizers` argument.
 
             Unlike `optimizers`, this argument avoids the need to place model parameters on the correct devices before
