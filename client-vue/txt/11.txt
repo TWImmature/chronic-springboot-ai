@@ -1,0 +1,28 @@
+
+身体测量
+curl --location --request POST 'http://localhost:8080/patient/daily/body/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMzgxOTh9.R8jJgCneNePd_u1BJ404u7bt3nMUuli9PDWElPyCHoU' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "page": 1,
+    "pageSize": 10
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "total": 1,
+        "rows": [
+            {
+                "id": 5,
+                "healthRecordId": 8,
+                "height": 170.0,
+                "weight": 62.0,
+                "waist": 74.0,
+                "temperature": 36.4,
+                "createTime": "2026-05-09"
+            }
+        ]
+    }
+}

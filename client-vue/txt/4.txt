@@ -1,0 +1,79 @@
+既往病模块
+
+统一响应格式{"code":x,"msg":"xxx","data":xxx}
+code=0时为系统异常，给出错误提示框，框内内容为msg
+code=1时为成功，若有返回内容则在data中
+慢性病患者管理系统的患者使用的前端页面整体为简约实用风
+
+先显示列表内容，清晰展示患者有哪些既往病，及主要信息，通过查看任意一个完整详情按钮
+接口介绍：
+特殊参数介绍
+diseaseType 疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他
+isHereditary 是否遗传性疾病，0未知，1是，2否
+treatmentStatus 当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发
+isMedicating 是否在服药，0否，1是
+severity 疾病严重程度，1轻度（很可能被治愈或对生活无大影响），2中度（难以治愈或对生活有明显影响），3重度（几乎绝症或因此不能自理）
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/history?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"diseaseName":"慢性支气管炎","diseaseType":4,"isHereditary":2,"diagnosisDate":"2023-05-15","onsetAge":45,"treatmentStatus":4,"isMedicating":1,"medicationDetail":"使用支气管扩张剂和吸入性皮质类固醇","diagnosisHospital":"北京市第一人民医院","diagnosisDoctor":"张医生","medicalRecordNo":"BR123456789","severity":1,"remark":"null","createTime":"2026-04-13","updateTime":"2026-04-13"}]}
+
+添加（diagnosisDate可选，medicationDetail可选，diagnosisHospital可选，diagnosisDoctor可选，medicalRecordNo可选，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "patientId": 1,
+  "diseaseName": "慢性支气管炎",
+  "diseaseType": 4,
+  "isHereditary": 2,
+  "diagnosisDate": "2023-05-15",
+  "onsetAge": 45,
+  "treatmentStatus": 4,
+  "isMedicating": 1,
+  "medicationDetail": "使用支气管扩张剂和吸入性皮质类固醇",
+  "diagnosisHospital": "北京市第一人民医院",
+  "diagnosisDoctor": "张医生",
+  "medicalRecordNo": "BR123456789",
+  "severity": 1,
+  "remark": ""
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"diseaseName":"慢性支气管炎","diseaseType":4,"isHereditary":2,"diagnosisDate":"2023-05-15","onsetAge":45,"treatmentStatus":4,"isMedicating":1,"medicationDetail":"使用支气管扩张剂和吸入性皮质类固醇","diagnosisHospital":"北京市第一人民医院","diagnosisDoctor":"张医生","medicalRecordNo":"BR123456789","severity":1,"remark":"null","createTime":"2026-04-13","updateTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "diseaseName": "慢性支气管炎",
+  "diseaseType": 4,
+  "isHereditary": 2,
+  "diagnosisDate": "2023-05-15",
+  "onsetAge": 45,
+  "treatmentStatus": 4,
+  "isMedicating": 1,
+  "medicationDetail": "使用支气管扩张剂和吸入性皮质类固醇",
+  "diagnosisHospital": "北京市第一人民医院",
+  "diagnosisDoctor": "张医生",
+  "medicalRecordNo": "BR123456789",
+  "severity": 1,
+  "remark": "null"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}

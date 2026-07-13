@@ -1,0 +1,159 @@
+import os
+from openai import OpenAI
+import json
+
+CHATBASEURL = "https://api.deepseek.com" # DeepSeek API地址
+MODELC = "deepseek-chat"  # 普通对话模型
+MODELR = "deepseek-reasoner"  # 推理模型
+
+# 对话
+def generate_character_response(attention, character_name, setting, user_nick, user_content, historical_dialogue,
+                                memory):
+    """
+    根据给定的角色设定、记忆和对话历史，调用大语言模型生成符合角色的回复。
+
+    参数:
+        attention (str): 需要AI角色特别注意的指令或事项。
+        character_name (str): AI角色的名称。
+        setting (str): AI角色的背景设定、性格描述等。
+        user_nick (str): 用户的昵称。
+        user_content (str): 用户当前轮次输入的对话内容。
+        historical_dialogue (list): 近期的对话历史列表，格式通常为 ["user: ...", "you: ..."]。
+        memory (list): 角色的长期记忆列表，每个记忆项为一个格式化的字符串。
+
+    返回:
+        str: AI模型生成的回复内容。
+    """
+
+    # 初始化客户端
+    # 注意：base_url 应指向正确的DeepSeek API端点，此处为示例，请确保与实际一致
+    client = OpenAI(
+        api_key=os.environ.get("OPENAI_API_KEY"),
+        base_url=CHATBASEURL  # 请确认这是正确的DeepSeek API地址
+    )
+
+    # 构建系统消息内容
+    sys_content = f"""你的名字: {character_name}
+用户名字: {user_nick}
+角色设计: {setting}
+特别注意: {attention}
+近期对话记录: {historical_dialogue}
+记忆库: {memory}"""
+
+    # 构建消息列表
+    sys_info = {"role": "system", "content": sys_content}
+    user_info = {"role": "user", "content": user_content}
+    print("---test---")
+    print(sys_content)
+    print(user_info)
+    print("---test---")
+
+    messages = [sys_info, user_info]
+
+    # 调用API获取回复
+    response = client.chat.completions.create(
+        model=MODELR,  # 指定使用的模型
+        messages=messages,
+        stream=False,  # 非流式输出
+        max_tokens=2000  # 最大回复长度（tokens数）
+    )
+
+    # 返回模型的回复文本
+    return response.choices[0].message.content
+
+# 提取关键词
+def get_keywords(text):
+    client = OpenAI(
+        api_key=os.environ.get("OPENAI_API_KEY"),
+        base_url=CHATBASEURL
+    )
+    sys_content1 = "任务：用户将输入一段多轮对话的文本，请从对话中分析最新的关键词，输出1至4个中文字符即可。\n"
+    sys_content2 = f"""示例输入1：[
+  {{
+    "speaker": "user",
+    "text": "下班了？今天还挺早。"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "嗯，活儿干完了。你吃饭没？"
+  }},
+  {{
+    "speaker": "user",
+    "text": "没呢，正想约你一起去吃面。"
+  }}
+],
+示例输出1：{{"keyword": "面条"}},
+示例输入2：[
+  {{
+    "speaker": "user",
+    "text": "嘿，问你个奇怪的问题。如果你能瞬间去地球上的任何一个角落，但只能停留一分钟，你会去哪？"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "这个有意思……我可能会选挪威的斯瓦尔巴全球种子库。想去看看那扇‘末日大门’后面到底是什么样。你呢？"
+  }},
+  {{
+    "speaker": "user",
+    "text": "哇，这么硬核。我可能会选……马里亚纳海沟最深处，想亲眼看看人类到过的最低点。"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "厉害，那压力得多大。不过一分钟，估计只来得及感受一下绝对的黑暗和寂静。"
+  }},
+  {{
+    "speaker": "user",
+    "text": "对啊，就是图个“我到过”的感觉。那换个设定，如果这个超能力可以带一件小东西回来做纪念呢？"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "那我得从种子库带颗种子出来？不过好像违反国际公约了……也许就捡块南极冰盖下的纯黑色石头吧。"
+  }},
+  {{
+    "speaker": "user",
+    "text": "酷。那我得想办法从海沟捞点沉积物，说不定有未知微生物，能发篇论文。"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "哈哈，瞬间从旅行家变科学家。不过说真的，这种‘一分钟奇迹’更像是一种终极的孤独体验吧，看到了也无法分享。"
+  }},
+  {{
+    "speaker": "user",
+    "text": "没错，就像做了一个只有自己知道的、无比真实的梦。……话说，我们是不是想得太认真了？"
+  }}
+]
+示例输出2：{{"keyword": "想象"}}
+示例输入3：[
+  {{
+    "speaker": "user",
+    "text": "我现在大四没有课了"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "我还以为你还有课呢,就差毕设了吧。"
+  }},
+  {{
+    "speaker": "user",
+    "text": "谁大四下还有课啊，是的，好像还有实习，但是没有通知什么时候。"
+  }},
+  {{
+    "speaker": "assistant",
+    "text": "学校的还是自己找的实习？"
+  }},
+    {{
+    "speaker": "user",
+    "text": "学校的。"
+  }},
+]
+示例输出3：{{"keyword": "实习"}}
+"""
+
+    messages = [{"role": "system", "content": sys_content1+sys_content2}, {"role": "user", "content": text}]
+    response = client.chat.completions.create(
+        model=MODELC,
+        messages=messages,
+        stream=False,
+        max_tokens=2000
+    )
+    return response.choices[0].message.content
+
+

@@ -1,0 +1,28 @@
+患者附件
+筛选
+curl --location --request GET 'http://localhost:8080/patient/attachment?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"fileUrl":"https://hxj-java-web-01.oss-cn-beijing.aliyuncs.com/2026/04/8ab02abc-4d3c-4355-9b3f-b73775d0cf8a.jpg","fileName":"3CCA5CD1682B3702327CEBD49E108E9D.jpg","fileType":"image/jpeg","fileSize":818046,"content":"测试用例","attachmentDate":"2026-04-12","createTime":"2026-04-13","updateTime":"2026-04-13","file":null}]}
+
+添加（attachmentDate可选）
+curl --location --request POST 'http://localhost:8080/patient/attachment' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--form 'patientId="1"' \
+--form 'file=@"D:\\myFile\\image\\compact\\6ECCB6.jpg"' \
+--form 'content="测试用例"' \
+--form 'attachmentDate="2026-04-12"'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/attachment/3' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"fileUrl":"https://hxj-java-web-01.oss-cn-beijing.aliyuncs.com/2026/04/8ab02abc-4d3c-4355-9b3f-b73775d0cf8a.jpg","fileName":"3CCA5CD1682B3702327CEBD49E108E9D.jpg","fileType":"image/jpeg","fileSize":818046,"content":"测试用例","attachmentDate":"2026-04-12","createTime":"2026-04-13","updateTime":"2026-04-13","file":null}}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/attachment/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}

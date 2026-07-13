@@ -1,0 +1,60 @@
+from flask import Flask, request, jsonify
+from chat.talk.output.dsChat import *
+from kword.vector.wordVector import *
+app = Flask(__name__)
+
+# test -------------------------------------------------------------------------------------------
+@app.route('/api/data', methods=['GET'])
+def get_data():
+    data = {"message": "Hello, World!"}
+    return jsonify(data)
+
+@app.route('/api/data', methods=['POST'])
+def post_data():
+    data = request.json
+    return jsonify(data), 201
+
+# chat -------------------------------------------------------------------------------------------
+@app.route('/chat/talk', methods=['POST'])
+def talk():
+    """
+    处理聊天请求的端点。
+    期望的JSON格式见下方示例。
+    """
+    try:
+        data = request.get_json()
+        # 从JSON数据中提取各个字段
+        attention = data.get('attention', '')
+        character_name = data.get('character_name', '')
+        setting = data.get('setting', '')
+        user_nick = data.get('user_nick', '')
+        user_content = data.get('user_content', '')
+        historical_dialogue = data.get('historical_dialogue', [])
+        memory = data.get('memory', [])
+
+        # 调用生成函数
+        reply = generate_character_response(
+            attention, character_name, setting, user_nick,
+            user_content, historical_dialogue, memory
+        )
+
+        # 返回生成的回复
+        return jsonify({
+            "status": "success",
+            "character_reply": reply
+        })
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "message": f"处理请求时出错：{str(e)}"
+        }), 400
+
+# keyword -------------------------------------------------------------------------------------------
+
+
+
+# 运行服务器 --------------------------------------------------------------------------------------
+if __name__ == '__main__':
+    app.run(debug=True)
+
+

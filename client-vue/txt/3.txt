@@ -1,0 +1,304 @@
+同一响应格式{"code":x,"msg":"xxx","data":xxx}
+code=0时为系统异常，给出错误提示框，框内内容为msg
+code=1时为成功，若有返回内容则在data中
+慢性病患者管理系统的患者使用的前端页面整体为简约实用风
+
+完成今日记录模块
+主要参数介绍
+LocalDate recordDate;  // 记录日期
+获取今日表
+curl --location --request GET 'http://localhost:8080/patient/daily/today' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjcxNzJ9.nCKGKcEawbAyYiJBcYliYObtxi9uj6U8B0eHXE-ZwT4'
+不存在时，data为空（需要创建）
+{
+    "code": 1,
+    "msg": "success",
+    "data": null
+}
+存在时，data不为空
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"recordDate":"2026-04-13","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例"}}
+
+添加（recordDate默认现在，recordDate<=现在，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/daily' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "recordDate": "2026-04-14",
+    "remark": "测试用例5"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"recordDate":"2026-04-13","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 1,
+    "recordDate": "2026-04-09",
+    "remark": "测试用例3"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+获取到healthRecordId即id后,其关联内容接口如下，通过这些接口完成本日相关内容的处理
+1. 身体测量（每个每日总表最多只有一个身体测量，使用healthRecordId对应）
+主要参数介绍
+BigDecimal height;  // 身高 cm
+BigDecimal weight;  // 体重 kg
+BigDecimal waist;  // 腰围 cm
+BigDecimal temperature;  // 体温 ℃
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/body?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"healthRecordId":1,"height":175.5,"weight":70.2,"waist":85.0,"temperature":36.6,"createTime":"2026-04-13"}]}
+
+添加（height可选，weight可选，waist可选，temperature可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/body' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+ "healthRecordId": 5,   
+  "height": 175.50,
+  "weight": 70.90,
+  "waist": 85.50,
+  "temperature": 36.90
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/body/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"height":175.5,"weight":70.2,"waist":85.0,"temperature":36.6,"createTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/body' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+ "id": 2,   
+  "height": 175.50,
+  "weight": 70.90,
+  "waist": 85.50,
+  "temperature": 36.10
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/body/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+2. 饮食记录（每日可有多条）
+主要参数介绍
+String content 饮食描述
+LocalTime mealTime 饮食时间
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/diet?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code": 1, "msg": "success", "data": [{"id": 2, "healthRecordId": 1, "content": "吃了鸡肉沙拉和米饭", "mealTime": "12:30:00", "createTime": "2026-04-13T03:16:00"},{"id": 3,"healthRecordId": 1, "content": "吃了牛肉面和蔬菜", "mealTime": "19:00:00", "createTime": "2026-04-13T03:16:15"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/daily/diet' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "healthRecordId": 1,
+    "content": "吃了牛肉面和蔬菜",
+    "mealTime": "19:00"
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/diet/3' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":3,"healthRecordId":1,"content":"吃了牛肉面和蔬菜","mealTime":"19:00:00","createTime":"2026-04-13T03:16:15"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/diet' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 1,
+    "content": "吃了一碗牛肉面，含蔬菜",
+    "mealTime": "19:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/diet/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+3. 运动记录（每日可有多条）
+主要参数介绍
+String exerciseType;  // 运动类型
+Integer durationMinutes;  // 运动时长 分钟
+Integer intensity;  // 运动强度 1(低) ~ 5(高)
+String description;  // 运动描述
+LocalTime exerciseTime;  // 运动大致时间刻
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/exercise?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"healthRecordId":1,"exerciseType":"慢跑","durationMinutes":9,"intensity":2,"description":"慢跑1公里，配速约8分钟/公里，属于有氧基础训练。","exerciseTime":"07:00:00","createTime":"2026-04-13T04:50:28"},{"id":3,"healthRecordId":1,"exerciseType":"乒乓球","durationMinutes":60,"intensity":2,"description":"一小时的乒乓球","exerciseTime":"07:30:00","createTime":"2026-04-13T04:55:48"}]}
+
+添加（description可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/exercise' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "healthRecordId": 1,
+  "exerciseType": "乒乓球",
+  "durationMinutes": 60,
+  "intensity": 2,
+  "description": "一小时的乒乓球",
+  "exerciseTime": "07:30"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/exercise/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"exerciseType":"慢跑","durationMinutes":9,"intensity":2,"description":"慢跑1公里，配速约8分钟/公里，属于有氧基础训练。","exerciseTime":"07:00:00","createTime":"2026-04-13T04:50:28"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/exercise' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "exerciseType": "慢跑",
+  "durationMinutes": 9,
+  "intensity": 2,
+  "description": "慢跑1公里，配速约8分钟/公里，属于有氧基础训练。",
+  "exerciseTime": "07:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/exercise/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+4. 睡眠记录（每日不建议但支持多条）
+特殊参数介绍
+quality 睡眠质量 -3(差) ~ 3(佳)
+durationHours 实际睡眠时间 特殊情况时需要记录的实际睡眠时间（小时）
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/sleep?healthRecordId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":2,"healthRecordId":2,"sleepStart":"2026-04-10T22:30:00","sleepEnd":"2026-04-11T06:30:00","quality":0,"durationHours":7.0,"awakeCount":2,"otherCount":"清醒近一小时，但清晨无明显异常感觉。","createTime":"2026-04-13T05:28:36"}]}
+
+添加（durationHours可选，otherContent可选）（提示输入者："建议记录在今日内醒来的睡眠"）
+curl --location --request POST 'http://localhost:8080/patient/daily/sleep' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "healthRecordId": 1,
+  "sleepStart": "2026-04-13T13:30:00",
+  "sleepEnd": "2026-04-13T14:00:00",
+  "quality": 0,
+  "durationHours": 0.5,
+  "awakeCount": 2,
+  "otherContent": "午休"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/sleep/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"sleepStart":"2026-04-12T22:00:00","sleepEnd":"2026-04-13T06:30:00","quality":2,"durationHours":null,"awakeCount":1,"otherCount":"睡眠正常，夜间醒来一次","createTime":"2026-04-13T05:26:35"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/sleep' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 2,
+  "sleepStart": "2026-04-10T22:30:00",
+  "sleepEnd": "2026-04-11T06:30:00",
+  "quality": 0,
+  "durationHours": 7.0,
+  "awakeCount": 2,
+  "otherCount": "清醒近一小时，但清晨无明显异常感觉。"
+}'
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/sleep/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+5. 心情记录（每日不建议但支持多条）
+主要参数介绍
+Integer score;  // 心情评分 -3(差) ~ 3(佳)
+String description;  // 心情描述
+LocalTime descriptionTime;  // 心情描述时间
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/mood?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":2,"healthRecordId":5,"score":1,"description":"普通的一天，感觉良好。","descriptionTime":"19:00:00","createTime":"2026-04-13T06:05:26"}]}
+
+添加（description可选，descriptionTime可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/mood' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "healthRecordId": 1,
+    "score": 2,
+    "description": "今天心情较好",
+    "descriptionTime": "19:00"
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/mood/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":2,"healthRecordId":5,"score":1,"description":"普通的一天，感觉良好。","descriptionTime":"19:00:00","createTime":"2026-04-13T06:05:26"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/mood' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 2,
+    "score": 1,
+    "description": "普通的一天，感觉良好。",
+    "descriptionTime": "19:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/mood/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+

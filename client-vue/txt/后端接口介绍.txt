@@ -1,0 +1,797 @@
+同一响应格式{"code":x,"msg":"xxx","data":xxx}
+code=0时为系统异常，给出错误提示框，框内内容为msg
+code=1时为成功，若有返回内容则在data中
+
+接口介绍（除以说明为可选、可空外 都是 必须且非空）
+1.1.患者管理
+特殊参数介绍
+patientGender 性别，0未知，1男，2女
+maritalStatus 婚姻，0未知，1未婚，2已婚，3离异
+education 文化程度，0未知，1无，2小学，3初中，4高中，5专科，6本科，7硕士，8博士
+membership 管理状态，0已完成或退出管理，1在管理中
+
+筛选(membership默认1，其他字段皆为可选)
+curl --location --request GET 'http://localhost:8080/patient?patientName=张&patientGender=1&idCard=1101&ageMin=1&ageMax=100&membership=1&page=1&pageSize=10' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTMxMTM4fQ.-9zuypf9VFryvU2MU6zxoZAeaylrYPOtdo4i1jKdEB8'
+
+{"code": 1, "msg": "success", "data": { "total": 1, "rows": [ { "id": 1, "personasId": 14, "patientName": "张三", "patientGender": 1, "idCard": "110101199003077654", "birthDate": "1990-03-07", "nation": "汉族", "maritalStatus": 2, "education": 3, "occupation": "软件工程师", "address": "北京市海淀区中关村", "phoneNumber": "13812340001", "emergencyNumber": "13987650001", "emergencyContent": "配偶：李四", "createTime": "2026-04-10", "updateTime": "2026-04-10", "membership": 1, "userId": null,"modeCount": null }]}}
+
+添加（modeCount不需要输入且固定1，idCard可空，membership不需要输入且固定1）
+curl --location --request POST 'http://localhost:8080/patient' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTEyMDY0fQ.1YxQr0qHepKGMVzelY67oDPRSeFqyCK-tr6Edyec1Pk' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "modeCount": 1,
+  "patientName": "张三",
+  "patientGender": 1,
+  "idCard": "110101199003077654",
+  "birthDate": "1990-03-07",
+  "nation": "汉族",
+  "maritalStatus": 2,
+  "education": 3,
+  "occupation": "软件工程师",
+  "address": "北京市海淀区中关村",
+  "phoneNumber": "13812345678",
+  "emergencyNumber": "13987654321",
+  "emergencyContent": "配偶：李四",
+  "membership": 1
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTMxMTM4fQ.-9zuypf9VFryvU2MU6zxoZAeaylrYPOtdo4i1jKdEB8'
+
+{"code":1,"msg":"success","data":{"id":1,"personasId":14,"patientName":"张三","patientGender":1,"idCard":"110101199003077654","birthDate":"1990-03-07","nation":"汉族","maritalStatus":2,"education":3,"occupation":"软件工程师","address":"北京市海淀区中关村","phoneNumber":"13812340001","emergencyNumber":"13987650001","emergencyContent":"配偶：李四","createTime":"2026-04-10","updateTime":"2026-04-10","membership":1,"userId":null,"modeCount":null}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTEyMDY0fQ.1YxQr0qHepKGMVzelY67oDPRSeFqyCK-tr6Edyec1Pk' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "patientName": "张三",
+  "patientGender": 1,
+  "idCard": "110101199003077654",
+  "birthDate": "1990-03-07",
+  "nation": "汉族",
+  "maritalStatus": 2,
+  "education": 3,
+  "occupation": "软件工程师",
+  "address": "北京市海淀区中关村",
+  "phoneNumber": "13812340001",
+  "emergencyNumber": "13987650001",
+  "emergencyContent": "配偶：李四",
+  "membership": 1
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除（软删除，仅将标志启用的键改为了不启用）
+curl --location --request DELETE 'http://localhost:8080/patient/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":null}
+
+1.2.亲属管理
+主要参数介绍
+Integer relationship;  // 与用户的关系，1父亲，2母亲，3兄弟，4姐妹，5儿子，6女儿，7祖父，8祖母，9外祖父，10外祖母，11叔伯，12姑姨，0其他
+String patientName;  // 姓名
+LocalDate birthDate;  // 出生日期
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/relative?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"relationship":1,"patientName":"张国强","birthDate":"1965-02-02","createTime":"2026-04-11","updateTime":"2026-04-11"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/relative' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTMxMTM4fQ.-9zuypf9VFryvU2MU6zxoZAeaylrYPOtdo4i1jKdEB8' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "relationship": 1,
+    "patientName": "张国强",
+    "birthDate": "1965-01-01"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/relative/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/relative' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id":1,
+    "relationship": 1,
+    "patientName": "张国强",
+    "birthDate": "1965-02-02"
+}'
+{"code":1,"msg":"success","data":null}
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"relationship":1,"patientName":"张国强","birthDate":"1965-02-02","createTime":"2026-04-11","updateTime":"2026-04-11"}}
+
+删除（将会连带删除相关的亲属病史）
+curl --location --request DELETE 'http://localhost:8080/patient/relative/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":null}
+
+1.2.1亲属病史
+主要参数介绍
+String diseaseName;  // 疾病名称
+Integer diseaseType;  // 疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他
+Integer isHereditary;  // 是否遗传性疾病，0未知，1是，2否
+Integer onsetAge;  // 发病年龄
+Integer treatmentStatus;  // 当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发，7带病逝世
+Integer severity;  // 疾病严重程度，1轻度，2中度，3重度
+Integer acquisitionMethod;  // 获取方式，0未知，1口述，2诊断报告
+String remark;  // 备注
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/relative/history?relativeId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":[{"id":2,"relativeId":1,"diseaseName":"高血压","diseaseType":1,"isHereditary":2,"onsetAge":50,"treatmentStatus":2,"severity":2,"acquisitionMethod":2,"remark":"患者有高血压病史，目前正在服药控制。","createTime":"2026-04-12","updateTime":"2026-04-12"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/relative/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "relativeId": 1,
+  "diseaseName": "高血压",
+  "diseaseType": 1,
+  "isHereditary": 2,
+  "onsetAge": 48,
+  "treatmentStatus": 2,
+  "severity": 2,
+  "acquisitionMethod": 2,
+  "remark": "患者有高血压病史，目前正在服药控制。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/relative/history/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":{"id":2,"relativeId":1,"diseaseName":"高血压","diseaseType":1,"isHereditary":2,"onsetAge":50,"treatmentStatus":2,"severity":2,"acquisitionMethod":2,"remark":"患者有高血压病史，目前正在服药控制。","createTime":"2026-04-12","updateTime":"2026-04-12"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/relative/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 2,
+  "diseaseName": "高血压",
+  "diseaseType": 1,
+  "isHereditary": 2,
+  "onsetAge": 50,
+  "treatmentStatus": 2,
+  "severity": 2,
+  "acquisitionMethod": 2,
+  "remark": "患者有高血压病史，目前正在服药控制。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/relative/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":null}
+
+1.3.患者习惯
+主要参数介绍
+Integer habitTypeId;  // 逻辑关联habit_type.id
+Integer status;  // 状态：1持续，2改善，3偶尔，4戒断
+Integer startAge;  // 开始年龄
+BigDecimal durationYears;  // 持续年限
+Integer frequency;  // 频率，1=几乎每天，2=一周4天以上，3=一周2天以上，4=一周约一天，5=很少发生
+Integer quantityDesc;  // 数量描述，单位由habit_type决定
+BigDecimal quitYears;  // 已戒除年限
+Integer severity;  // 严重程度，0未知，1轻度，2中度，3重度 自动分配，传入无效
+String remark;  // 其他备注
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/habit?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":[{"id":2,"patientId":1,"habitTypeId":1,"status":1,"startAge":19,"durationYears":17.5,"frequency":1,"quantityDesc":10,"quitYears":null,"severity":2,"remark":null,"createTime":"2026-04-12","updateTime":"2026-04-12","weekQuantity":70}]}
+
+获取所有习惯类型（isActive固定1）（当添加选habitTypeId时，显示所有habitName供选择）
+curl --location --request GET 'http://localhost:8080/habit?isActive=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":[{"id":1,"habitCode":"SMOKING","habitName":"吸烟","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每日≤5支；中度：每日6-20支；重度：每日>20支","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"支","boundNumLow":35,"boundNumHigh":140},{"id":2,"habitCode":"DRINKING","habitName":"饮酒","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每周≤3次，每次≤2两；中度：每周4-7次，每次2-4两；重度：每日饮酒，每次>4两","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"两","boundNumLow":5,"boundNumHigh":15},{"id":3,"habitCode":"STAY_UP_LATE","habitName":"熬夜","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每周1-2次；中度：每周3-5次；重度：每日熬夜","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"次","boundNumLow":2,"boundNumHigh":4}]}
+
+添加（durationYears可选，quantityDesc可选）（当选定的习惯类型中unitMeasurement="次"时，quantityDesc固定为1）
+curl --location --request POST 'http://localhost:8080/patient/habit' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "habitTypeId": 1,
+    "status": 1,
+    "startAge": 19,
+    "durationYears": 17,
+    "frequency": 1,
+    "quantityDesc":10
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/habit/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":{"id":2,"patientId":1,"habitTypeId":1,"status":1,"startAge":19,"durationYears":17.5,"frequency":1,"quantityDesc":10,"quitYears":null,"severity":2,"remark":null,"createTime":"2026-04-12","updateTime":"2026-04-12","weekQuantity":70}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/habit' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 2,
+    "status": 1,
+    "startAge": 19,
+    "durationYears": 17.5,
+    "frequency": 1,
+    "quantityDesc":10
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/habit/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":null}
+
+1.4.患者检查记录
+主要参数介绍
+Integer heartRate;  // 心率 bmp
+Integer respiratoryRate;  // 呼吸频率 次/分
+Integer bloodPressureSys;  // 收缩压 mmHg
+Integer bloodPressureDia;  // 舒张压 mmHg
+Integer lungCapacity;  // 肺活量 ml
+BigDecimal bodyFatPercentage;  // 体脂率 %
+LocalDate measureDate;  // 测量日期
+LocalTime measureTime;  // 测量时间
+String measurePosition;  // 测量部位/姿势 (如：坐姿、卧姿、立姿)
+String deviceType;  // 测量设备类型
+String remark;  // 备注信息
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/medical?patientId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":2,"heartRate":86,"respiratoryRate":21,"bloodPressureSys":130,"bloodPressureDia":85,"lungCapacity":2500,"bodyFatPercentage":20.50,"measureDate":"2026-04-13","measureTime":"10:30:00","measurePosition":"坐位","deviceType":"医用多参数检测仪","remark":"患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。","createTime":"2026-04-13","updateTime":"2026-04-13"}]}
+
+添加（heartRate可选，respiratoryRate可选，bloodPressureSys可选，bloodPressureDia可选，lungCapacity可选，bodyFatPercentage可选，measureDate必须且默认现在，measureTime可选，measurePosition可选，deviceType可选，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/medical' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "patientId": 2,
+"heartRate": 88,
+"respiratoryRate": 22,
+"bloodPressureSys": 128,
+"bloodPressureDia": 82,
+"lungCapacity": 2350,
+"bodyFatPercentage": 21.0,
+"measureDate": "2026-03-10",
+"measureTime": "14:20:00",
+"measurePosition": "半卧位",
+"deviceType": "便携式肺功能仪",
+"remark": "患者自述近期有轻微胸闷，活动后气短，肺活量较上次检查略有下降，提示慢性支气管炎急性加重可能，需密切关注。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/medical/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":2,"heartRate":86,"respiratoryRate":21,"bloodPressureSys":130,"bloodPressureDia":85,"lungCapacity":2500,"bodyFatPercentage":20.50,"measureDate":"2026-04-13","measureTime":"10:30:00","measurePosition":"坐位","deviceType":"医用多参数检测仪","remark":"患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。","createTime":"2026-04-13","updateTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/medical' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "heartRate": 86,
+  "respiratoryRate": 21,
+  "bloodPressureSys": 130,
+  "bloodPressureDia": 85,
+  "lungCapacity": 2500,
+  "bodyFatPercentage": 20.5,
+  "measureDate": "2026-04-13",
+  "measureTime": "10:30:00",
+  "measurePosition": "坐位",
+  "deviceType": "医用多参数检测仪",
+  "remark": "患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/medical/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":null}
+
+1.5.患者病史
+特殊参数介绍
+diseaseType 疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他
+isHereditary 是否遗传性疾病，0未知，1是，2否
+treatmentStatus 当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发
+isMedicating 是否在服药，0否，1是
+severity 疾病严重程度，1轻度（很可能被治愈或对生活无大影响），2中度（难以治愈或对生活有明显影响），3重度（几乎绝症或因此不能自理）
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/history?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"diseaseName":"慢性支气管炎","diseaseType":4,"isHereditary":2,"diagnosisDate":"2023-05-15","onsetAge":45,"treatmentStatus":4,"isMedicating":1,"medicationDetail":"使用支气管扩张剂和吸入性皮质类固醇","diagnosisHospital":"北京市第一人民医院","diagnosisDoctor":"张医生","medicalRecordNo":"BR123456789","severity":1,"remark":"null","createTime":"2026-04-13","updateTime":"2026-04-13"}]}
+
+添加（diagnosisDate可选，medicationDetail可选，diagnosisHospital可选，diagnosisDoctor可选，medicalRecordNo可选，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "patientId": 1,
+  "diseaseName": "慢性支气管炎",
+  "diseaseType": 4,
+  "isHereditary": 2,
+  "diagnosisDate": "2023-05-15",
+  "onsetAge": 45,
+  "treatmentStatus": 4,
+  "isMedicating": 1,
+  "medicationDetail": "使用支气管扩张剂和吸入性皮质类固醇",
+  "diagnosisHospital": "北京市第一人民医院",
+  "diagnosisDoctor": "张医生",
+  "medicalRecordNo": "BR123456789",
+  "severity": 1,
+  "remark": ""
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"diseaseName":"慢性支气管炎","diseaseType":4,"isHereditary":2,"diagnosisDate":"2023-05-15","onsetAge":45,"treatmentStatus":4,"isMedicating":1,"medicationDetail":"使用支气管扩张剂和吸入性皮质类固醇","diagnosisHospital":"北京市第一人民医院","diagnosisDoctor":"张医生","medicalRecordNo":"BR123456789","severity":1,"remark":"null","createTime":"2026-04-13","updateTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "diseaseName": "慢性支气管炎",
+  "diseaseType": 4,
+  "isHereditary": 2,
+  "diagnosisDate": "2023-05-15",
+  "onsetAge": 45,
+  "treatmentStatus": 4,
+  "isMedicating": 1,
+  "medicationDetail": "使用支气管扩张剂和吸入性皮质类固醇",
+  "diagnosisHospital": "北京市第一人民医院",
+  "diagnosisDoctor": "张医生",
+  "medicalRecordNo": "BR123456789",
+  "severity": 1,
+  "remark": "null"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.6.患者附件
+筛选
+curl --location --request GET 'http://localhost:8080/patient/attachment?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"fileUrl":"https://hxj-java-web-01.oss-cn-beijing.aliyuncs.com/2026/04/8ab02abc-4d3c-4355-9b3f-b73775d0cf8a.jpg","fileName":"3CCA5CD1682B3702327CEBD49E108E9D.jpg","fileType":"image/jpeg","fileSize":818046,"content":"测试用例","attachmentDate":"2026-04-12","createTime":"2026-04-13","updateTime":"2026-04-13","file":null}]}
+
+添加（attachmentDate可选）
+curl --location --request POST 'http://localhost:8080/patient/attachment' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--form 'patientId="1"' \
+--form 'file=@"D:\\myFile\\image\\compact\\6ECCB6.jpg"' \
+--form 'content="测试用例"' \
+--form 'attachmentDate="2026-04-12"'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/attachment/3' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"fileUrl":"https://hxj-java-web-01.oss-cn-beijing.aliyuncs.com/2026/04/8ab02abc-4d3c-4355-9b3f-b73775d0cf8a.jpg","fileName":"3CCA5CD1682B3702327CEBD49E108E9D.jpg","fileType":"image/jpeg","fileSize":818046,"content":"测试用例","attachmentDate":"2026-04-12","createTime":"2026-04-13","updateTime":"2026-04-13","file":null}}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/attachment/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.每日记录
+1.7.1 每日总表（HealthRecord）
+主要参数介绍
+LocalDate recordDate;  // 记录日期
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":5,"patientId":1,"recordDate":"2026-04-14","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例5"},{"id":1,"patientId":1,"recordDate":"2026-04-13","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例"},{"id":2,"patientId":1,"recordDate":"2026-04-11","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例1"},{"id":4,"patientId":1,"recordDate":"2026-04-09","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例3"}]}
+
+搜索（recordDateStart可选，recordDateEnd可选，page可选，pageSize可选）
+curl --location --request GET 'http://localhost:8080/patient/daily/search?patientId=1&recordDateStart=2026-01-13&recordDateEnd=2027-01-01&page=1&pageSize=7' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MjYyMDI0fQ.pRnUrhjmd7fQ9TpDiHX2ZZYy5IHq1pgpkpYKbKD0RG4'
+
+{"code":1,"msg":"success","data":{"total":4,"rows":[{"id":1,"patientId":1,"recordDate":"2026-04-13","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例"},{"id":2,"patientId":1,"recordDate":"2026-04-11","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例1"},{"id":4,"patientId":1,"recordDate":"2026-04-09","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例3"},{"id":5,"patientId":1,"recordDate":"2026-04-14","createTime":"2026-04-13","updateTime":"2026-04-13","remark":"测试用例5"}]}}
+
+添加（recordDate默认现在，recordDate<=现在，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/daily' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "recordDate": "2026-04-14",
+    "remark": "测试用例5"
+}'
+
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 4,
+    "recordDate": "2026-04-09",
+    "remark": "测试用例3"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.2 身体测量（每个每日总表最多只有一个身体测量，使用healthRecordId对应）
+主要参数介绍
+BigDecimal height;  // 身高 cm
+BigDecimal weight;  // 体重 kg
+BigDecimal waist;  // 腰围 cm
+BigDecimal temperature;  // 体温 ℃
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/body?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"healthRecordId":1,"height":175.5,"weight":70.2,"waist":85.0,"temperature":36.6,"createTime":"2026-04-13"}]}
+
+添加（height可选，weight可选，waist可选，temperature可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/body' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+ "healthRecordId": 5,   
+  "height": 175.50,
+  "weight": 70.90,
+  "waist": 85.50,
+  "temperature": 36.90
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/body/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"height":175.5,"weight":70.2,"waist":85.0,"temperature":36.6,"createTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/body' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+ "id": 2,   
+  "height": 175.50,
+  "weight": 70.90,
+  "waist": 85.50,
+  "temperature": 36.10
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/body/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.3 饮食记录（每日可有多条）
+主要参数介绍
+String content 饮食描述
+LocalTime mealTime 饮食时间
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/diet?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code": 1, "msg": "success", "data": [{"id": 2, "healthRecordId": 1, "content": "吃了鸡肉沙拉和米饭", "mealTime": "12:30:00", "createTime": "2026-04-13T03:16:00"},{"id": 3,"healthRecordId": 1, "content": "吃了牛肉面和蔬菜", "mealTime": "19:00:00", "createTime": "2026-04-13T03:16:15"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/daily/diet' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "healthRecordId": 1,
+    "content": "吃了牛肉面和蔬菜",
+    "mealTime": "19:00"
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/diet/3' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":3,"healthRecordId":1,"content":"吃了牛肉面和蔬菜","mealTime":"19:00:00","createTime":"2026-04-13T03:16:15"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/diet' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 1,
+    "content": "吃了一碗牛肉面，含蔬菜",
+    "mealTime": "19:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/diet/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.4 运动记录（每日可有多条）
+主要参数介绍
+String exerciseType;  // 运动类型
+Integer durationMinutes;  // 运动时长 分钟
+Integer intensity;  // 运动强度 1(低) ~ 5(高)
+String description;  // 运动描述
+LocalTime exerciseTime;  // 运动大致时间刻
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/exercise?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":1,"healthRecordId":1,"exerciseType":"慢跑","durationMinutes":9,"intensity":2,"description":"慢跑1公里，配速约8分钟/公里，属于有氧基础训练。","exerciseTime":"07:00:00","createTime":"2026-04-13T04:50:28"},{"id":3,"healthRecordId":1,"exerciseType":"乒乓球","durationMinutes":60,"intensity":2,"description":"一小时的乒乓球","exerciseTime":"07:30:00","createTime":"2026-04-13T04:55:48"}]}
+
+添加（description可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/exercise' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "healthRecordId": 1,
+  "exerciseType": "乒乓球",
+  "durationMinutes": 60,
+  "intensity": 2,
+  "description": "一小时的乒乓球",
+  "exerciseTime": "07:30"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/exercise/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"exerciseType":"慢跑","durationMinutes":9,"intensity":2,"description":"慢跑1公里，配速约8分钟/公里，属于有氧基础训练。","exerciseTime":"07:00:00","createTime":"2026-04-13T04:50:28"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/exercise' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "exerciseType": "慢跑",
+  "durationMinutes": 9,
+  "intensity": 2,
+  "description": "慢跑1公里，配速约8分钟/公里，属于有氧基础训练。",
+  "exerciseTime": "07:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/exercise/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.5 睡眠记录（每日不建议但支持多条）
+特殊参数介绍
+quality 睡眠质量 -3(差) ~ 3(佳)
+durationHours 实际睡眠时间 特殊情况时需要记录的实际睡眠时间（小时）
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/sleep?healthRecordId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":2,"healthRecordId":2,"sleepStart":"2026-04-10T22:30:00","sleepEnd":"2026-04-11T06:30:00","quality":0,"durationHours":7.0,"awakeCount":2,"otherCount":"清醒近一小时，但清晨无明显异常感觉。","createTime":"2026-04-13T05:28:36"}]}
+
+添加（durationHours可选，otherContent可选）（提示输入者："建议记录在今日内醒来的睡眠"）
+curl --location --request POST 'http://localhost:8080/patient/daily/sleep' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "healthRecordId": 1,
+  "sleepStart": "2026-04-13T13:30:00",
+  "sleepEnd": "2026-04-13T14:00:00",
+  "quality": 0,
+  "durationHours": 0.5,
+  "awakeCount": 2,
+  "otherContent": "午休"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/sleep/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":1,"healthRecordId":1,"sleepStart":"2026-04-12T22:00:00","sleepEnd":"2026-04-13T06:30:00","quality":2,"durationHours":null,"awakeCount":1,"otherCount":"睡眠正常，夜间醒来一次","createTime":"2026-04-13T05:26:35"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/sleep' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 2,
+  "sleepStart": "2026-04-10T22:30:00",
+  "sleepEnd": "2026-04-11T06:30:00",
+  "quality": 0,
+  "durationHours": 7.0,
+  "awakeCount": 2,
+  "otherCount": "清醒近一小时，但清晨无明显异常感觉。"
+}'
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/sleep/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+1.7.6 心情记录（每日不建议但支持多条）
+主要参数介绍
+Integer score;  // 心情评分 -3(差) ~ 3(佳)
+String description;  // 心情描述
+LocalTime descriptionTime;  // 心情描述时间
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/daily/mood?healthRecordId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":[{"id":2,"healthRecordId":5,"score":1,"description":"普通的一天，感觉良好。","descriptionTime":"19:00:00","createTime":"2026-04-13T06:05:26"}]}
+
+添加（description可选，descriptionTime可选）
+curl --location --request POST 'http://localhost:8080/patient/daily/mood' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "healthRecordId": 1,
+    "score": 2,
+    "description": "今天心情较好",
+    "descriptionTime": "19:00"
+}'
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/daily/mood/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":{"id":2,"healthRecordId":5,"score":1,"description":"普通的一天，感觉良好。","descriptionTime":"19:00:00","createTime":"2026-04-13T06:05:26"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/daily/mood' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 2,
+    "score": 1,
+    "description": "普通的一天，感觉良好。",
+    "descriptionTime": "19:00"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/daily/mood/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk4MDI2fQ.kzKHKSxYfmzO3sRfr--qk9WKFX0Yt3kD-3MYWOS3e7A'
+
+{"code":1,"msg":"success","data":null}
+
+
+1.8 个人用户
+向邮箱发送验证码
+curl --location --request POST 'http://localhost:8080/email/generate' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "email": "1227346959@qq.com"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+注册个人用户
+curl --location --request POST 'http://localhost:8080/user/personal/register' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "personalUser": {
+    "username": "hexiaojian2",
+    "password": "hexiaojian2",
+    "phone": "13800000002",
+    "email": "1227346959@qq.com"
+  },
+  "patient": {
+    "patientName": "何晓坚",
+    "patientGender": 1,
+    "idCard": "110101199003070002",
+    "birthDate": "1999-03-07",
+    "nation": "汉族",
+    "maritalStatus": 2,
+    "education": 6,
+    "occupation": "软件工程师",
+    "address": "北京市朝阳区某某街道123号",
+    "phoneNumber": "13800000002",
+    "emergencyNumber": "13900000002",
+    "emergencyContent": "父亲：张三之父"
+  },
+  "invitationCode": "hxjroot000000000000000000",
+  "mailCode": "2884"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+登录
+curl --location --request POST 'http://localhost:8080/login/personal' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "username": "hexiaojian2",
+    "password": "hexiaojian2"
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "id": 2,
+        "username": "hexiaojian2",
+        "level": 1,
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjQ0NDd9.jZd3fa7zyUQkJX66Twk3Z-hWh18tZxGExvqoyvVsB8A"
+    }
+}

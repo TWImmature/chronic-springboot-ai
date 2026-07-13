@@ -1,0 +1,43 @@
+饮食记录模块
+1.7.3 饮食记录（每日可有多条）
+主要参数介绍
+String content 饮食描述
+LocalTime mealTime 饮食时间
+
+获取个人历史饮食记录
+curl --location --request POST 'http://localhost:8080/patient/daily/diet/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMzgxOTh9.R8jJgCneNePd_u1BJ404u7bt3nMUuli9PDWElPyCHoU' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "page": 1,
+    "pageSize": 10
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "total": 2,
+        "rows": [
+            {
+                "id": 6,
+                "healthRecordId": 7,
+                "content": "烤鸭",
+                "mealTime": "12:57:00",
+                "createTime": "2026-05-08T22:58:01",
+                "recordDate": "2026-05-08"
+            },
+            {
+                "id": 4,
+                "healthRecordId": 7,
+                "content": "盖浇饭",
+                "mealTime": "08:26:00",
+                "createTime": "2026-05-08T21:26:09",
+                "recordDate": "2026-05-08"
+            }
+        ]
+    }
+}
+
+
+

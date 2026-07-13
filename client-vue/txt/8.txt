@@ -1,0 +1,60 @@
+患者习惯
+主要参数介绍
+Integer habitTypeId;  // 逻辑关联habit_type.id
+Integer status;  // 状态：1持续，2改善，3偶尔，4戒断
+Integer startAge;  // 开始年龄
+BigDecimal durationYears;  // 持续年限
+Integer frequency;  // 频率，1=几乎每天，2=一周4天以上，3=一周2天以上，4=一周约一天，5=很少发生
+Integer quantityDesc;  // 数量描述，单位由habit_type决定
+BigDecimal quitYears;  // 已戒除年限
+Integer severity;  // 严重程度，0未知，1轻度，2中度，3重度 自动分配，传入无效
+String remark;  // 其他备注
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/habit?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":[{"id":2,"patientId":1,"habitTypeId":1,"status":1,"startAge":19,"durationYears":17.5,"frequency":1,"quantityDesc":10,"quitYears":null,"severity":2,"remark":null,"createTime":"2026-04-12","updateTime":"2026-04-12","weekQuantity":70}]}
+
+获取所有习惯类型（isActive固定1）（当添加选habitTypeId时，显示所有habitName供选择）
+curl --location --request GET 'http://localhost:8080/habit?isActive=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":[{"id":1,"habitCode":"SMOKING","habitName":"吸烟","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每日≤5支；中度：每日6-20支；重度：每日>20支","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"支","boundNumLow":35,"boundNumHigh":140},{"id":2,"habitCode":"DRINKING","habitName":"饮酒","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每周≤3次，每次≤2两；中度：每周4-7次，每次2-4两；重度：每日饮酒，每次>4两","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"两","boundNumLow":5,"boundNumHigh":15},{"id":3,"habitCode":"STAY_UP_LATE","habitName":"熬夜","category":1,"isActive":1,"displayOrder":0,"description":null,"severityCriteria":"轻度：每周1-2次；中度：每周3-5次；重度：每日熬夜","createTime":"2026-04-09","updateTime":"2026-04-12","unitMeasurement":"次","boundNumLow":2,"boundNumHigh":4}]}
+
+添加（durationYears可选，quantityDesc可选）（当选定的习惯类型中unitMeasurement="次"时，quantityDesc固定为1）
+curl --location --request POST 'http://localhost:8080/patient/habit' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "habitTypeId": 1,
+    "status": 1,
+    "startAge": 19,
+    "durationYears": 17,
+    "frequency": 1,
+    "quantityDesc":10
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/habit/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w'
+
+{"code":1,"msg":"success","data":{"id":2,"patientId":1,"habitTypeId":1,"status":1,"startAge":19,"durationYears":17.5,"frequency":1,"quantityDesc":10,"quitYears":null,"severity":2,"remark":null,"createTime":"2026-04-12","updateTime":"2026-04-12","weekQuantity":70}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/habit' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDIxNzYxfQ.IVuuj-MCf1CnkCWikiRRAvdx7bU_xkVqgmUwWuo5P9w' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id": 2,
+    "status": 1,
+    "startAge": 19,
+    "durationYears": 17.5,
+    "frequency": 1,
+    "quantityDesc":10
+}'
+
+{"code":1,"msg":"success","data":null}

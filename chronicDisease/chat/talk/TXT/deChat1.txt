@@ -1,0 +1,86 @@
+import os
+from openai import OpenAI
+
+
+def generate_character_response(attention, character_name, setting, user_nick, user_content, historical_dialogue,
+                                memory):
+    """
+    根据给定的角色设定、记忆和对话历史，调用大语言模型生成符合角色的回复。
+
+    参数:
+        attention (str): 需要AI角色特别注意的指令或事项。
+        character_name (str): AI角色的名称。
+        setting (str): AI角色的背景设定、性格描述等。
+        user_nick (str): 用户的昵称。
+        user_content (str): 用户当前轮次输入的对话内容。
+        historical_dialogue (list): 近期的对话历史列表，格式通常为 ["user: ...", "you: ..."]。
+        memory (list): 角色的长期记忆列表，每个记忆项为一个格式化的字符串。
+
+    返回:
+        str: AI模型生成的回复内容。
+    """
+
+    # 初始化客户端
+    # 注意：base_url 应指向正确的DeepSeek API端点，此处为示例，请确保与实际一致
+    client = OpenAI(
+        api_key=os.environ.get("OPENAI_API_KEY"),
+        base_url="https://api.deepseek.com"  # 请确认这是正确的DeepSeek API地址
+    )
+
+    # 构建系统消息内容
+    sys_content = f"""你的名字: {character_name}
+                      用户名字: {user_nick}
+                      角色设计: {setting}
+                      特别注意: {attention}
+                      近期对话记录: {historical_dialogue}
+                      记忆库: {memory}"""
+
+    # 构建消息列表
+    sys_info = {"role": "system", "content": sys_content}
+    user_info = {"role": "user", "content": user_content}
+
+    messages = [sys_info, user_info]
+
+    # 调用API获取回复
+    response = client.chat.completions.create(
+        model="deepseek-chat",  # 指定使用的模型
+        messages=messages,
+        stream=False,  # 非流式输出
+        max_tokens=2000  # 最大回复长度（tokens数）
+    )
+
+    # 返回模型的回复文本
+    return response.choices[0].message.content
+
+
+# # 示例用法：
+# if 1:
+#     # 模拟输入参数
+#     attention = "保持语气可爱。"
+#     character_name = "小助手元元"
+#     setting = "你是一个乐于助人、活泼开朗的AI助手。"
+#     user_nick = "旅行者"
+#     user_content = "我叫什么名字，你猜猜我的名字有什么含义"
+#     historical_dialogue = [
+#         "user: 你好！",
+#         "you: 你好呀，旅行者！我是元元，有什么可以帮你的吗？(✧ω✧)",
+#         "user: 你能重新介绍一下我和你吗？比如说我们的名字。",
+#         "you: 当然可以啦！(≧∇≦)ﾉ 我是小助手元元，是个喜欢帮大家解决各种问题的AI小伙伴～而你是旅行者林雪，我们刚刚在聊天室认识的哦！记住你的名字对我来说可是超开心的事情呢～"
+#     ]
+#     memory = [
+#         "kword: 名字, time: 2026-03-021, location: 聊天室, people: 元元, 旅行者, content: 我的名字元元被旅行者记住了",
+#         "kword: 名字, time: 2026-03-021, location: 聊天室, people: 旅行者, content: 旅行者的名字叫做林雪"
+#     ]
+#
+#     # 调用方法生成回复
+#     reply = generate_character_response(
+#         attention=attention,
+#         character_name=character_name,
+#         setting=setting,
+#         user_nick=user_nick,
+#         user_content=user_content,
+#         historical_dialogue=historical_dialogue,
+#         memory=memory
+#     )
+#
+#     print("AI回复：", reply)

@@ -1,0 +1,60 @@
+慢性病患者管理系统的患者使用的前端页面整体为简约实用风
+此为vue提供的初始化项目。完成登录页面的代码
+下面为可用后端接口
+向邮箱发送验证码
+curl --location --request POST 'http://localhost:8080/email/generate' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "email": "1227346959@qq.com"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+注册个人用户
+curl --location --request POST 'http://localhost:8080/user/personal/register' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "personalUser": {
+    "username": "hexiaojian2",
+    "password": "hexiaojian2",
+    "phone": "13800000002",
+    "email": "1227346959@qq.com"
+  },
+  "patient": {
+    "patientName": "何晓坚",
+    "patientGender": 1,
+    "idCard": "110101199003070002",
+    "birthDate": "1999-03-07",
+    "nation": "汉族",
+    "maritalStatus": 2,
+    "education": 6,
+    "occupation": "软件工程师",
+    "address": "北京市朝阳区某某街道123号",
+    "phoneNumber": "13800000002",
+    "emergencyNumber": "13900000002",
+    "emergencyContent": "父亲：张三之父"
+  },
+  "invitationCode": "hxjroot000000000000000000",
+  "mailCode": "2884"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+登录
+curl --location --request POST 'http://localhost:8080/login/personal' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "username": "hexiaojian2",
+    "password": "hexiaojian2"
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "id": 2,
+        "username": "hexiaojian2",
+        "level": 1,
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjQ0NDd9.jZd3fa7zyUQkJX66Twk3Z-hWh18tZxGExvqoyvVsB8A"
+    }
+}

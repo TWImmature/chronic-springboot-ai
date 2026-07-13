@@ -1,0 +1,89 @@
+
+运动历史
+curl --location --request POST 'http://localhost:8080/patient/daily/exercise/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMzgxOTh9.R8jJgCneNePd_u1BJ404u7bt3nMUuli9PDWElPyCHoU' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "page": 1,
+    "pageSize": 10
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "total": 1,
+        "rows": [
+            {
+                "id": 4,
+                "healthRecordId": 7,
+                "exerciseType": "慢跑",
+                "durationMinutes": 10,
+                "intensity": 2,
+                "description": "慢跑",
+                "exerciseTime": "16:48:00",
+                "createTime": "2026-05-08T21:48:45",
+                "recordDate": "2026-05-08"
+            }
+        ]
+    }
+}
+
+睡眠历史
+curl --location --request POST 'http://localhost:8080/patient/daily/sleep/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMzgxOTh9.R8jJgCneNePd_u1BJ404u7bt3nMUuli9PDWElPyCHoU' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "page": 1,
+    "pageSize": 10
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "total": 1,
+        "rows": [
+            {
+                "id": 4,
+                "healthRecordId": 7,
+                "sleepStart": "2026-05-07T22:30:00",
+                "sleepEnd": "2026-05-08T08:30:00",
+                "quality": 0,
+                "durationHours": null,
+                "awakeCount": 0,
+                "otherContent": null,
+                "createTime": "2026-05-08T21:30:09",
+                "recordDate": "2026-05-08"
+            }
+        ]
+    }
+}
+
+心情历史
+curl --location --request POST 'http://localhost:8080/patient/daily/mood/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMzgxOTh9.R8jJgCneNePd_u1BJ404u7bt3nMUuli9PDWElPyCHoU' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "page": 1,
+    "pageSize": 10
+}'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "total": 1,
+        "rows": [
+            {
+                "id": 4,
+                "healthRecordId": 7,
+                "score": 1,
+                "description": "今日很平常",
+                "descriptionTime": "21:30:00",
+                "createTime": "2026-05-08T21:30:44",
+                "recordDate": "2026-05-08"
+            }
+        ]
+    }
+}

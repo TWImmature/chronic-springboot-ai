@@ -1,0 +1,108 @@
+亲属管理
+主要参数介绍
+Integer relationship;  // 与用户的关系，1父亲，2母亲，3兄弟，4姐妹，5儿子，6女儿，7祖父，8祖母，9外祖父，10外祖母，11叔伯，12姑姨，0其他
+String patientName;  // 姓名
+LocalDate birthDate;  // 出生日期
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/relative?patientId=1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":1,"relationship":1,"patientName":"张国强","birthDate":"1965-02-02","createTime":"2026-04-11","updateTime":"2026-04-11"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/relative' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc1OTMxMTM4fQ.-9zuypf9VFryvU2MU6zxoZAeaylrYPOtdo4i1jKdEB8' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "patientId": 1,
+    "relationship": 1,
+    "patientName": "张国强",
+    "birthDate": "1965-01-01"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/relative/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/relative' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "id":1,
+    "relationship": 1,
+    "patientName": "张国强",
+    "birthDate": "1965-02-02"
+}'
+{"code":1,"msg":"success","data":null}
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":1,"relationship":1,"patientName":"张国强","birthDate":"1965-02-02","createTime":"2026-04-11","updateTime":"2026-04-11"}}
+
+
+亲属病史
+主要参数介绍
+String diseaseName;  // 疾病名称
+Integer diseaseType;  // 疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他
+Integer isHereditary;  // 是否遗传性疾病，0未知，1是，2否
+Integer onsetAge;  // 发病年龄
+Integer treatmentStatus;  // 当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发，7带病逝世
+Integer severity;  // 疾病严重程度，1轻度，2中度，3重度
+Integer acquisitionMethod;  // 获取方式，0未知，1口述，2诊断报告
+String remark;  // 备注
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/relative/history?relativeId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":[{"id":2,"relativeId":1,"diseaseName":"高血压","diseaseType":1,"isHereditary":2,"onsetAge":50,"treatmentStatus":2,"severity":2,"acquisitionMethod":2,"remark":"患者有高血压病史，目前正在服药控制。","createTime":"2026-04-12","updateTime":"2026-04-12"}]}
+
+添加
+curl --location --request POST 'http://localhost:8080/patient/relative/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "relativeId": 1,
+  "diseaseName": "高血压",
+  "diseaseType": 1,
+  "isHereditary": 2,
+  "onsetAge": 48,
+  "treatmentStatus": 2,
+  "severity": 2,
+  "acquisitionMethod": 2,
+  "remark": "患者有高血压病史，目前正在服药控制。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/relative/history/2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":{"id":2,"relativeId":1,"diseaseName":"高血压","diseaseType":1,"isHereditary":2,"onsetAge":50,"treatmentStatus":2,"severity":2,"acquisitionMethod":2,"remark":"患者有高血压病史，目前正在服药控制。","createTime":"2026-04-12","updateTime":"2026-04-12"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/relative/history' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 2,
+  "diseaseName": "高血压",
+  "diseaseType": 1,
+  "isHereditary": 2,
+  "onsetAge": 50,
+  "treatmentStatus": 2,
+  "severity": 2,
+  "acquisitionMethod": 2,
+  "remark": "患者有高血压病史，目前正在服药控制。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/relative/history/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDA5NTA3fQ.jgAU4Ht3KwnEGzv0DimhNSwENWtaGoGOF9mkS6fMMHo'
+
+{"code":1,"msg":"success","data":null}

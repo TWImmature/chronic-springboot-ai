@@ -1,0 +1,69 @@
+同一响应格式{"code":x,"msg":"xxx","data":xxx}
+code=0时为系统异常，给出错误提示框，框内内容为msg
+code=1时为成功，若有返回内容则在data中
+慢性病患者管理系统的患者使用的前端页面整体为简约实用风
+完成患者主页，左侧菜单栏包含[个人中心,今日记录,既往病,检查记录,饮食记录,运动记录,睡眠记录,心情记录,个人习惯、亲属管理、个人附件]
+个人中心数据获取接口如下
+获取账户信息
+curl --location --request GET 'http://localhost:8080/user/personal' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjcxNzJ9.nCKGKcEawbAyYiJBcYliYObtxi9uj6U8B0eHXE-ZwT4'
+
+{"code":1,"msg":"success","data":{"id":2,"username":"hexiaojian2","password":"hexiaojian2","phone":"13800000002","email":"1227346959@qq.com","patientId":5,"level":1,"balance":0.00,"createTime":"2026-05-08T18:49:48"}}
+
+患者基础信息
+特殊参数介绍
+patientGender 性别，0未知，1男，2女
+maritalStatus 婚姻，0未知，1未婚，2已婚，3离异
+education 文化程度，0未知，1无，2小学，3初中，4高中，5专科，6本科，7硕士，8博士
+
+获取（此处路由中的5为patientId值）
+curl --location --request GET 'http://localhost:8080/patient/5' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjcxNzJ9.nCKGKcEawbAyYiJBcYliYObtxi9uj6U8B0eHXE-ZwT4'
+
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "id": 5,
+        "personasId": 20,
+        "patientName": "何晓坚",
+        "patientGender": 1,
+        "idCard": "110101199003070002",
+        "birthDate": "1999-03-07",
+        "nation": "汉族",
+        "maritalStatus": 2,
+        "education": 6,
+        "occupation": "软件工程师",
+        "address": "北京市朝阳区某某街道123号",
+        "phoneNumber": "13800000002",
+        "emergencyNumber": "13900000002",
+        "emergencyContent": "父亲：张三之父",
+        "createTime": "2026-05-08",
+        "updateTime": "2026-05-08",
+        "membership": 1,
+        "userId": null,
+        "modeCount": null
+    }
+}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJwYXRpZW50SWQiOjUsInVzZXJuYW1lIjoiaGV4aWFvamlhbjIiLCJleHAiOjE3NzgzMjcxNzJ9.nCKGKcEawbAyYiJBcYliYObtxi9uj6U8B0eHXE-ZwT4' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 5,
+  "patientName": "何晓坚",
+  "patientGender": 1,
+  "idCard": "110101199003070002",
+  "birthDate": "1999-03-07",
+  "nation": "汉族",
+  "maritalStatus": 2,
+  "education": 6,
+  "occupation": "软件工程师",
+  "address": "北京市海淀区中关村",
+  "phoneNumber": "13800000002",
+  "emergencyNumber": "13900000002",
+  "emergencyContent": "父亲"
+}'
+
+{"code":1,"msg":"success","data":null}

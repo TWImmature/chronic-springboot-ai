@@ -18,3 +18,6 @@
 
 # mysql-create.txt 文件
 !/mysql-create.txt
+
+# 排除包含敏感信息的 .env 文件
+chronicDisease/.env

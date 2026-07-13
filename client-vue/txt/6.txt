@@ -1,0 +1,73 @@
+患者检查记录
+主要参数介绍
+Integer heartRate;  // 心率 bmp
+Integer respiratoryRate;  // 呼吸频率 次/分
+Integer bloodPressureSys;  // 收缩压 mmHg
+Integer bloodPressureDia;  // 舒张压 mmHg
+Integer lungCapacity;  // 肺活量 ml
+BigDecimal bodyFatPercentage;  // 体脂率 %
+LocalDate measureDate;  // 测量日期
+LocalTime measureTime;  // 测量时间
+String measurePosition;  // 测量部位/姿势 (如：坐姿、卧姿、立姿)
+String deviceType;  // 测量设备类型
+String remark;  // 备注信息
+
+筛选
+curl --location --request GET 'http://localhost:8080/patient/medical?patientId=2' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":[{"id":1,"patientId":2,"heartRate":86,"respiratoryRate":21,"bloodPressureSys":130,"bloodPressureDia":85,"lungCapacity":2500,"bodyFatPercentage":20.50,"measureDate":"2026-04-13","measureTime":"10:30:00","measurePosition":"坐位","deviceType":"医用多参数检测仪","remark":"患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。","createTime":"2026-04-13","updateTime":"2026-04-13"}]}
+
+添加（heartRate可选，respiratoryRate可选，bloodPressureSys可选，bloodPressureDia可选，lungCapacity可选，bodyFatPercentage可选，measureDate必须且默认现在，measureTime可选，measurePosition可选，deviceType可选，remark可选）
+curl --location --request POST 'http://localhost:8080/patient/medical' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "patientId": 2,
+"heartRate": 88,
+"respiratoryRate": 22,
+"bloodPressureSys": 128,
+"bloodPressureDia": 82,
+"lungCapacity": 2350,
+"bodyFatPercentage": 21.0,
+"measureDate": "2026-03-10",
+"measureTime": "14:20:00",
+"measurePosition": "半卧位",
+"deviceType": "便携式肺功能仪",
+"remark": "患者自述近期有轻微胸闷，活动后气短，肺活量较上次检查略有下降，提示慢性支气管炎急性加重可能，需密切关注。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+返回
+curl --location --request GET 'http://localhost:8080/patient/medical/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":{"id":1,"patientId":2,"heartRate":86,"respiratoryRate":21,"bloodPressureSys":130,"bloodPressureDia":85,"lungCapacity":2500,"bodyFatPercentage":20.50,"measureDate":"2026-04-13","measureTime":"10:30:00","measurePosition":"坐位","deviceType":"医用多参数检测仪","remark":"患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。","createTime":"2026-04-13","updateTime":"2026-04-13"}}
+
+更新
+curl --location --request PUT 'http://localhost:8080/patient/medical' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "id": 1,
+  "heartRate": 86,
+  "respiratoryRate": 21,
+  "bloodPressureSys": 130,
+  "bloodPressureDia": 85,
+  "lungCapacity": 2500,
+  "bodyFatPercentage": 20.5,
+  "measureDate": "2026-04-13",
+  "measureTime": "10:30:00",
+  "measurePosition": "坐位",
+  "deviceType": "医用多参数检测仪",
+  "remark": "患者平静状态下测量，有慢性咳嗽、咳痰症状，肺活量略低于正常参考值，建议定期复查。"
+}'
+
+{"code":1,"msg":"success","data":null}
+
+删除
+curl --location --request DELETE 'http://localhost:8080/patient/medical/1' \
+--header 'token: eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJoeGpyb290IiwiZXhwIjoxNzc2MDk1OTI5fQ.sd7Z5BtBGoVU-Dkzt8dFa4UE8OgNRRQdGIv1JjDMdqY'
+
+{"code":1,"msg":"success","data":null}
