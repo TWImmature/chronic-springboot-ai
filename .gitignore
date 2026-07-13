@@ -1,0 +1,7 @@
+﻿# 忽略所有内容
+*
+# 但不忽略目录
+!/chronic
+!/client-vue
+!/chronicDisease
+!/mysql-create.txt
