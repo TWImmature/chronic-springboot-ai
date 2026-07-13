@@ -1,0 +1,544 @@
+create table attachment
+(
+    id              int unsigned auto_increment comment '主键标识'
+        primary key,
+    patient_id      int unsigned                       not null comment '逻辑关联的患者',
+    file_url        varchar(300)                       not null comment '图片存储的路径(此图片我们存入服务器磁盘)',
+    file_name       varchar(255)                       null comment '原始文件名',
+    file_type       varchar(50)                        null comment '文件类型',
+    file_size       bigint                             null comment '文件大小，单位bytes',
+    content         varchar(500)                       null comment '简短描述内容',
+    attachment_date date                               null comment '附件内容的时间',
+    create_time     datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time     datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    is_alive        tinyint  default 1                 null comment '是否被使用，0否，1是',
+    simple_name     varchar(20)                        null
+)
+    comment '附件表';
+
+create index idx_attachment_date
+    on attachment (attachment_date);
+
+create index idx_patient_id
+    on attachment (patient_id);
+
+create table body_measurement
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                       not null comment '逻辑关联主记录表',
+    height           decimal(4, 1)                      null comment '身高(cm)',
+    weight           decimal(4, 1)                      null comment '体重(kg)',
+    waist            decimal(4, 1)                      null comment '腰围(cm)',
+    temperature      decimal(3, 1)                      null comment '体温(℃)',
+    create_time      datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    constraint uk_health_record_id
+        unique (health_record_id)
+)
+    comment '身体测量表';
+
+create index idx_health_record_id
+    on body_measurement (health_record_id);
+
+create table chat_info
+(
+    id            int unsigned auto_increment comment '信息标识'
+        primary key,
+    personas_id   int unsigned                           not null comment '逻辑关联character.id，标识所属角色',
+    keyword_id    int unsigned                           not null comment '逻辑关联key_word.id，标识在哪个关键词范围',
+    time          varchar(100)                           null comment '信息描述的时间',
+    location      varchar(255)                           null comment '信息描述的地点',
+    people        text                                   null comment '信息涉及的人物',
+    content       text                                   not null comment '信息的具体内容',
+    create_time   datetime     default CURRENT_TIMESTAMP not null comment '记录创建时间',
+    hit           int unsigned default '0'               not null comment '命中/使用次数，初始为0',
+    effective_hit int unsigned default '0'               not null comment '有效命中/使用次数，初始为0',
+    update_time   datetime                               null comment '更新时间'
+)
+    comment '聊天信息表';
+
+create index idx_character_id
+    on chat_info (personas_id)
+    comment '加速按角色查询';
+
+create index idx_create_time
+    on chat_info (create_time)
+    comment '加速按时间排序';
+
+create index idx_hit
+    on chat_info (hit)
+    comment '加速按热度排序';
+
+create index idx_keyword_id
+    on chat_info (keyword_id)
+    comment '加速按关键词查询';
+
+create table diet_record
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                       not null comment '逻辑关联主记录表',
+    content          varchar(300)                       not null comment '饮食描述（单次）',
+    meal_time        time                               not null comment '饮食时间',
+    create_time      datetime default CURRENT_TIMESTAMP null comment '创建时间'
+)
+    comment '饮食记录表';
+
+create index idx_health_record_id
+    on diet_record (health_record_id);
+
+create index idx_meal_time
+    on diet_record (meal_time);
+
+create table email_verification
+(
+    id         int unsigned auto_increment comment '主键ID'
+        primary key,
+    email      varchar(255)                         not null comment '邮箱地址',
+    code       varchar(10)                          not null comment '验证码',
+    expires_at datetime                             not null comment '验证码有效期截止时间',
+    created_at datetime   default CURRENT_TIMESTAMP null comment '创建时间',
+    used       tinyint(1) default 0                 null comment '是否已使用：0-未使用，1-已使用',
+    constraint uk_email_code
+        unique (email, code)
+)
+    comment '邮箱验证码表' collate = utf8mb4_unicode_ci;
+
+create index idx_email
+    on email_verification (email);
+
+create index idx_expires_at
+    on email_verification (expires_at);
+
+create table exercise_record
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                       not null comment '逻辑关联主记录表',
+    exercise_type    varchar(50)                        null comment '运动类型',
+    duration_minutes int unsigned                       not null comment '运动时长（分钟）',
+    intensity        tinyint                            null comment '运动强度：1(低) ~ 5(高)',
+    description      varchar(200)                       null comment '运动相关描述',
+    exercise_time    time                               null comment '运动发生大致时间',
+    create_time      datetime default CURRENT_TIMESTAMP null comment '记录创建时间'
+)
+    comment '运动记录表';
+
+create index idx_exercise_time
+    on exercise_record (exercise_time);
+
+create index idx_health_record_id
+    on exercise_record (health_record_id);
+
+create table habit_type
+(
+    id                int unsigned auto_increment comment '主键id'
+        primary key,
+    habit_code        varchar(20)                        not null comment '习惯代码，如SMOKING',
+    habit_name        varchar(50)                        not null comment '习惯名称，如"吸烟"',
+    category          tinyint  default 1                 null comment '分类：1=不良嗜好，2=生活习惯，3=饮食习惯',
+    is_active         tinyint  default 1                 null comment '是否启用，1=是，0=否',
+    display_order     int      default 0                 null comment '显示顺序越小越优先',
+    description       varchar(200)                       null comment '描述说明',
+    severity_criteria varchar(200)                       not null comment '简短明了说明严重程度判断标准，为判断提供标准',
+    create_time       datetime default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time       datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    unit_measurement  varchar(20)                        not null comment '计量单位，如果为“次”，则仅以频繁程度判断，数量无意义',
+    bound_num_low     int                                not null comment '平均每周量 大于次值认定为非轻度',
+    bound_num_high    int                                not null comment '平均每周量 大于此值认定为重度',
+    constraint uk_habit_code
+        unique (habit_code)
+)
+    comment '习惯类型字典表';
+
+create index idx_category
+    on habit_type (category);
+
+create index idx_is_active
+    on habit_type (is_active);
+
+create table health_record
+(
+    id          int unsigned auto_increment comment '主键标识'
+        primary key,
+    patient_id  int unsigned                       not null comment '逻辑关联的患者',
+    record_date date     default (curdate())       not null comment '此记录是哪天的记录',
+    create_time datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    update_time datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '最后更新时间',
+    remark      text                               null comment '备注信息',
+    constraint uk_patient_record_date
+        unique (patient_id, record_date)
+)
+    comment '每日基础健康表';
+
+create index idx_patient_id
+    on health_record (patient_id);
+
+create index idx_record_date
+    on health_record (record_date);
+
+create table historical_dialogue
+(
+    id          int unsigned auto_increment
+        primary key,
+    personas_id int unsigned                           not null,
+    content     text                                   null comment '冗余',
+    Create_time datetime     default CURRENT_TIMESTAMP null,
+    answer      text                                   null comment '角色回答的文本',
+    question    text                                   null comment '用户输入文本',
+    keyword_id  int unsigned default '1'               not null
+)
+    comment '历史对话' collate = utf8mb4_unicode_ci;
+
+create index idx_Character_id
+    on historical_dialogue (personas_id);
+
+create table initial_prompt
+(
+    id              int auto_increment comment '主键ID'
+        primary key,
+    system_context  text                               null comment '系统提示词',
+    example_context text                               null comment '示例提示词',
+    recent_context  text                               null comment '最近提示词',
+    tool_context    text                               null comment '工具提示词',
+    user_context    text                               null comment '用户提示词',
+    create_time     datetime default CURRENT_TIMESTAMP not null comment '创建时间',
+    update_time     datetime default CURRENT_TIMESTAMP not null on update CURRENT_TIMESTAMP comment '更新时间'
+)
+    comment '初始提示词表' collate = utf8mb4_unicode_ci;
+
+create table key_used
+(
+    id          int unsigned auto_increment comment '记录标识'
+        primary key,
+    keyword_id  int unsigned not null comment '此关键词是哪个',
+    personas_id int unsigned not null comment '哪个角色使用了此关键词',
+    constraint uniq_keyword_character
+        unique (keyword_id, personas_id) comment '关键词和角色组合唯一，避免重复关联'
+)
+    comment '关键词使用记录表';
+
+create index idx_character_id
+    on key_used (personas_id)
+    comment '加速按角色查询关联的关键词';
+
+create table key_word
+(
+    id      int unsigned auto_increment comment '关键词标识'
+        primary key,
+    keyword varchar(255) not null comment '关键词内容',
+    vector  blob         null comment '关键词的向量',
+    constraint uniq_keyword
+        unique (keyword) comment '关键词内容唯一'
+)
+    comment '关键词表';
+
+create table medical_measurement
+(
+    id                  int unsigned auto_increment comment '主键标识'
+        primary key,
+    patient_id          int unsigned                       not null comment '逻辑关联的患者',
+    heart_rate          int unsigned                       null comment '心率(bpm)，范围：40-200，此表范围约束由应用层决定',
+    respiratory_rate    int unsigned                       null comment '呼吸频率(次/分)，范围：8-40',
+    blood_pressure_sys  int unsigned                       null comment '收缩压(mmHg)，范围：60-220',
+    blood_pressure_dia  int unsigned                       null comment '舒张压(mmHg)，范围：40-150',
+    lung_capacity       int unsigned                       null comment '肺活量(ml)，范围：1000-7000',
+    body_fat_percentage decimal(4, 2)                      null comment '体脂率(%)，范围：5.00-60.00',
+    measure_date        date     default (curdate())       not null comment '测量日期',
+    measure_time        time                               null comment '预留具体时间',
+    measure_position    varchar(20)                        null comment '测量部位/姿势(如：坐姿、卧姿、立姿)',
+    device_type         varchar(50)                        null comment '测量设备类型',
+    remark              varchar(200)                       null comment '备注信息',
+    create_time         datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    update_time         datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间'
+)
+    comment '检查记录表';
+
+create index idx_measure_date
+    on medical_measurement (measure_date);
+
+create index idx_patient_date
+    on medical_measurement (patient_id, measure_date);
+
+create index idx_patient_id
+    on medical_measurement (patient_id);
+
+create table mood_record
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                       not null comment '逻辑关联主记录表',
+    score            tinyint  default 0                 not null comment '心情评分：-3(差) ~ 3(佳)',
+    description      varchar(300)                       null comment '心情描述',
+    description_time time     default (curtime())       not null comment '此次心情描述的具体时间',
+    create_time      datetime default CURRENT_TIMESTAMP null comment '记录创建时间'
+)
+    comment '心情记录表';
+
+create index idx_description_time
+    on mood_record (description_time);
+
+create index idx_health_record_id
+    on mood_record (health_record_id);
+
+create table operate_log
+(
+    id            int unsigned auto_increment comment 'ID'
+        primary key,
+    patient_id    int unsigned    null comment '操作人患者ID，为0时为管理员操作',
+    operate_time  datetime        null comment '操作时间',
+    class_name    varchar(100)    null comment '操作的类名',
+    method_name   varchar(100)    null comment '操作的方法名',
+    method_params varchar(2000)   null comment '方法参数',
+    return_value  varchar(2000)   null comment '返回值',
+    cost_time     bigint unsigned null comment '方法执行耗时,单位ms'
+)
+    comment '操作日志表';
+
+create table patient
+(
+    id                int unsigned auto_increment comment '主键id，标识'
+        primary key,
+    personas_id       int unsigned                           not null comment '逻辑关联一个角色',
+    patient_name      varchar(50)                            not null comment '姓名',
+    patient_gender    tinyint                                not null comment '性别，0未知，1男，2女',
+    id_card           char(18)                               null comment '身份证号码',
+    birth_date        date                                   null comment '出生日期',
+    nation            varchar(20)                            null comment '民族',
+    marital_status    tinyint      default 0                 null comment '婚姻，0未知，1未婚，2已婚，3离异',
+    education         tinyint      default 0                 null comment '文化程度，0未知，1无，2小学，3初中，4高中，5专科，6本科，7硕士，8博士',
+    occupation        varchar(50)                            null comment '职业',
+    address           varchar(100)                           null comment '居住地址',
+    phone_number      varchar(30)                            not null comment '联系电话',
+    emergency_number  varchar(30)  default ''                null comment '紧急联系人电话',
+    emergency_content varchar(200) default ''                null comment '紧急联系人备注',
+    create_time       datetime     default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time       datetime     default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    membership        tinyint      default 1                 not null comment '是否还在管理之内，0已退出或完成管理，1在管理中',
+    constraint phone_number
+        unique (phone_number)
+)
+    comment '患者基础信息表';
+
+create index idx_id_card
+    on patient (id_card);
+
+create index idx_patient_name
+    on patient (patient_name);
+
+create index idx_personas_id
+    on patient (personas_id);
+
+create index idx_phone
+    on patient (phone_number);
+
+create table patient_habit
+(
+    id             int unsigned auto_increment comment '主键id'
+        primary key,
+    patient_id     int unsigned                            not null comment '逻辑关联 patient.id',
+    habit_type_id  int unsigned                            not null comment '逻辑关联 habit_type.id',
+    status         tinyint       default 1                 null comment '状态：1持续，2改善，3偶尔，4戒断',
+    start_age      int                                     null comment '开始年龄',
+    duration_years decimal(5, 1)                           null comment '持续年限（年），可小数',
+    frequency      tinyint                                 null comment '频率，1=几乎每天，2=一周4天以上，3=一周2天以上，4=一周约一天，5=很少发生',
+    quantity_desc  int           default 1                 null comment '数量描述，单位在habit_type内',
+    quit_years     decimal(5, 1) default 0.0               null comment '已戒除年限（年）',
+    severity       tinyint       default 0                 null comment '严重程度：0未知，1轻度，2中度，3重度',
+    remark         text                                    null comment '其他备注',
+    create_time    datetime      default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time    datetime      default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    constraint uk_patient_habit
+        unique (patient_id, habit_type_id)
+)
+    comment '患者习惯表';
+
+create index idx_habit_type_id
+    on patient_habit (habit_type_id);
+
+create index idx_patient_habit
+    on patient_habit (patient_id, habit_type_id);
+
+create index idx_patient_id
+    on patient_habit (patient_id);
+
+create table patient_medical_history
+(
+    id                 int unsigned auto_increment comment '主键标识'
+        primary key,
+    patient_id         int unsigned                       not null comment '逻辑关联patient.id',
+    disease_name       varchar(50)                        not null comment '疾病名称',
+    disease_type       tinyint                            not null comment '疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他',
+    is_hereditary      tinyint  default 0                 null comment '是否明确为遗传性疾病，0未知，1是，2否',
+    diagnosis_date     date                               null comment '确诊时间',
+    onset_age          int                                null comment '发病年龄',
+    treatment_status   tinyint  default 3                 null comment '当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发，7带病逝世',
+    is_medicating      tinyint  default 0                 null comment '是否在服药，0否，1是',
+    medication_detail  varchar(255)                       null comment '服药详情',
+    diagnosis_hospital varchar(100)                       null comment '诊断医院',
+    diagnosis_doctor   varchar(50)                        null comment '诊断医生',
+    medical_record_no  varchar(50)                        null comment '病历号',
+    severity           tinyint  default 1                 null comment '疾病严重程度，1轻度（很可能被治愈或对生活无大影响），2中度（难以治愈或对生活有明显影响），3重度（几乎绝症或因此不能自理）',
+    remark             text                               null comment '备注',
+    create_time        datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '记录最后更新时间'
+)
+    comment '患者既往病史表';
+
+create index idx_disease_type
+    on patient_medical_history (disease_type);
+
+create index idx_patient_disease
+    on patient_medical_history (patient_id, disease_name);
+
+create index idx_patient_id
+    on patient_medical_history (patient_id);
+
+create table personal_user
+(
+    id          int unsigned auto_increment comment '自动分配的个人用户标识，主键'
+        primary key,
+    username    varchar(20)                              not null comment '账号',
+    password    varchar(255)                             not null comment '密码',
+    phone       varchar(20)                              null comment '电话号码',
+    email       varchar(255)                             not null comment '邮箱',
+    patient_id  int unsigned                             null comment '逻辑关联的患者id，唯一',
+    level       int            default 1                 not null comment '等级标识，初始为1',
+    balance     decimal(10, 2) default 0.00              not null comment '余量标识，初始为0',
+    create_time datetime       default CURRENT_TIMESTAMP null comment '创建时间',
+    constraint email
+        unique (email),
+    constraint patient_id
+        unique (patient_id),
+    constraint username
+        unique (username)
+)
+    comment '个人用户表';
+
+create table personas
+(
+    id               int unsigned auto_increment comment '角色标识'
+        primary key,
+    user_id          int unsigned                       not null comment '逻辑关联user.id，标识所属用户',
+    name             varchar(100)                       not null comment '角色名称',
+    create_time      datetime default CURRENT_TIMESTAMP not null comment '记录创建时间',
+    setting          text                               null comment '角色的设定文本',
+    image            varchar(300)                       null,
+    user_nick        varchar(20)                        null,
+    cumulative_count int      default 0                 not null comment '默认累计次数<10',
+    mode_count       int      default 0                 not null comment '角色模式，0--角色扮演，1--常规健康记录，2--专业健康记录，101--心里记录'
+)
+    comment '角色表';
+
+create index idx_user_id
+    on personas (user_id)
+    comment '加速用户角色查询';
+
+create table relative
+(
+    id           int unsigned auto_increment comment '主键id，标识'
+        primary key,
+    patient_id   int unsigned                          not null comment '谁的亲属',
+    relationship tinyint                               not null comment '与用户的关系，1父亲，2母亲，3兄弟，4姐妹，5儿子，6女儿，7祖父，8祖母，9外祖父，10外祖母，11叔伯，12姑姨，0其他',
+    patient_name varchar(50) default ''                null comment '姓名',
+    birth_date   date                                  null comment '出生日期（事实上仅需要年份就可以了）',
+    create_time  datetime    default CURRENT_TIMESTAMP null comment '创建时间',
+    update_time  datetime    default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '更新时间',
+    constraint uk_patient_relationship
+        unique (patient_id, relationship)
+)
+    comment '亲属表';
+
+create index idx_patient_id
+    on relative (patient_id);
+
+create index idx_relationship
+    on relative (relationship);
+
+create table relative_medical_history
+(
+    id                 int unsigned auto_increment comment '主键标识'
+        primary key,
+    relative_id        int unsigned                       not null comment '逻辑关联relative.id',
+    disease_name       varchar(50)                        not null comment '疾病名称',
+    disease_type       tinyint                            not null comment '疾病分类，1心脑血管疾病，2糖尿病，3癌症，4慢性呼吸系统疾病，0其他',
+    is_hereditary      tinyint  default 0                 null comment '是否明确为遗传性疾病，0未知，1是，2否',
+    onset_age          int                                null comment '发病年龄',
+    treatment_status   tinyint  default 3                 null comment '当前治疗状态，1已治愈，2治疗中，3未治疗，4病情稳定，5缓解，6复发，7带病逝世',
+    severity           tinyint  default 1                 null comment '疾病严重程度，1轻度，2中度，3重度',
+    acquisition_method tinyint  default 1                 null comment '获取方式，0未知，1口述，2诊断报告',
+    remark             text                               null comment '备注',
+    create_time        datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    update_time        datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '记录最后更新时间'
+)
+    comment '亲属既往病史表';
+
+create index idx_disease_type
+    on relative_medical_history (disease_type);
+
+create index idx_relative_id
+    on relative_medical_history (relative_id);
+
+create table score_record
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                       not null comment '逻辑关联主记录表',
+    diet_score       tinyint                            null comment '饮食评价，-3(差) ~ 3(佳)',
+    exercise_score   tinyint                            null comment '运动评价，-3(差) ~ 3(佳)',
+    sleep_score      tinyint                            null comment '睡眠评价，-3(差) ~ 3(佳)',
+    mood_score       tinyint                            null comment '心情评价，-3(差) ~ 3(佳)',
+    body_score       tinyint                            null comment '身体评价，-3(差) ~ 3(佳)',
+    create_time      datetime default CURRENT_TIMESTAMP null comment '记录创建时间',
+    update_time      datetime default CURRENT_TIMESTAMP null on update CURRENT_TIMESTAMP comment '最后更新时间',
+    remark           text                               null comment '备注信息',
+    constraint uk_health_record_id
+        unique (health_record_id)
+)
+    comment '综合评分表';
+
+create index idx_health_record_id
+    on score_record (health_record_id);
+
+create table sleep_record
+(
+    id               int unsigned auto_increment comment '主键标识'
+        primary key,
+    health_record_id int unsigned                           not null comment '逻辑关联主记录表',
+    sleep_start      datetime                               not null comment '入睡时间',
+    sleep_end        datetime                               not null comment '起床时间',
+    quality          tinyint      default 0                 not null comment '睡眠质量：-3(差) ~ 3(佳)',
+    duration_hours   decimal(3, 1)                          null comment '特殊情况时需要记录的实际睡眠时间（小时）',
+    awake_count      int unsigned default '0'               null comment '夜间醒来次数',
+    other_count      varchar(300) default ''                null comment '拓展描述',
+    create_time      datetime     default CURRENT_TIMESTAMP null comment '记录创建时间'
+)
+    comment '睡眠记录表';
+
+create index idx_health_record_id
+    on sleep_record (health_record_id);
+
+create index idx_sleep_range
+    on sleep_record (sleep_start, sleep_end);
+
+create table user
+(
+    id              int unsigned auto_increment comment '自动分配的用户标识'
+        primary key,
+    username        varchar(20)                              not null comment '账号',
+    password        varchar(255)                             not null comment '密码',
+    phone           varchar(20)                              null comment '电话号码',
+    email           varchar(255)                             not null comment '邮箱',
+    level           int            default 1                 not null comment '等级标识，初始为1',
+    balance         decimal(10, 2) default 0.00              not null comment '余量标识，初始为0',
+    create_time     datetime       default CURRENT_TIMESTAMP not null comment '创建时间',
+    image           varchar(300)                             null,
+    invitation_code char(25)                                 not null comment '邀请码',
+    introduction    text                                     null,
+    constraint invitation_code
+        unique (invitation_code),
+    constraint username
+        unique (username)
+)
+    comment '用户表';
+
