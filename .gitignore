@@ -1,7 +1,20 @@
-﻿# 忽略所有内容
+﻿
+# 忽略所有内容
 *
-# 但不忽略目录
-!/chronic
-!/client-vue
-!/chronicDisease
+
+# 白名单：以下路径纳入版本控制
+
+# chronic 目录及其所有内容
+!/chronic/
+!/chronic/**
+
+# client-vue 目录及其所有内容
+!/client-vue/
+!/client-vue/**
+
+# chronicDisease 目录及其所有内容
+!/chronicDisease/
+!/chronicDisease/**
+
+# mysql-create.txt 文件
 !/mysql-create.txt
